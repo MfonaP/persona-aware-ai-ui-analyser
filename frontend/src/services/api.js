@@ -30,3 +30,9 @@ export const getAnalysis = (analysis_id) => API.get(`/history/${analysis_id}/`, 
         'Authorization': `Bearer ${localStorage.getItem('token')}`
     }
 })
+
+export const getMe = () => API.get('/users/me', {
+    headers: {
+        'Authorization': `Bearer ${localStorage.getItem('token')}`
+    }
+})
