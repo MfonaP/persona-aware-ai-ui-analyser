@@ -1,66 +1,101 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext';
-import { loginUser, registerUser } from '../services/api'
+import { useAuth } from '../context/AuthContext'
+import { registerUser, loginUser, getMe } from '../services/api'
 
 function Register() {
     const [name, setName] = useState('')
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [error, setError] = useState(null)
-    const navigate = useNavigate()
-    // console.log('Token:', loginResponse.data.access_token)
-    // console.log('Name:', name)
     const { login } = useAuth()
+    const navigate = useNavigate()
+
     const handleSubmit = async (e) => {
         e.preventDefault()
         setError(null)
-
         try {
-            const response = await registerUser({ name, email, password })
+            await registerUser({ name, email, password })
             const loginResponse = await loginUser({ email, password })
-            login(loginResponse.data.access_token, name)
+            const token = loginResponse.data.access_token
+            localStorage.setItem('token', token)
+            const meResponse = await getMe()
+            login(token, meResponse.data.name)
             navigate('/dashboard')
         } catch (err) {
-            setError('Failed to register user. Please try again.')
+            setError('Registration failed. Please try again.')
         }
     }
 
     return (
-        <div>
-            <h2>Register</h2>
-            {error && <p style={{ color: 'red' }}>{error}</p>}
-            <form onSubmit={handleSubmit}>
-                <div>
-                    <label>Name:</label>
-                    <input
-                        type="text"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        required
-                    />
+        <div className="auth-page">
+            {/* Logo */}
+            <div className="auth-logo">
+                <svg width="38" height="24" viewBox="0 0 38 24" fill="none">
+                    <circle cx="13" cy="12" r="12" fill="#8B5CF6" opacity="0.9" />
+                    <circle cx="25" cy="12" r="12" fill="#8B5CF6" opacity="0.6" />
+                </svg>
+                <span className="auth-logo-text">Hemotion</span>
+            </div>
+            <p className="auth-subtitle">Create your account to start analyzing.</p>
+
+            <div className="auth-card">
+                {/* Tab Toggle */}
+                <div className="auth-tabs">
+                    <button
+                        className="auth-tab"
+                        onClick={() => navigate('/login')}
+                    >
+                        Sign In
+                    </button>
+                    <button className="auth-tab active">Sign Up</button>
                 </div>
-                <div>
-                    <label>Email:</label>
-                    <input
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        required
-                    />
-                </div>
-                <div>
-                    <label>Password:</label>
-                    <input
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                    />
-                </div>
-                <button type="submit">Register</button>
-            </form>
-            <p>Already have an account? <a href="/login">Login here</a></p>
+
+                {error && <div className="error-message">{error}</div>}
+
+                <form onSubmit={handleSubmit}>
+                    <div className="form-group">
+                        <label className="form-label">Display Name</label>
+                        <input
+                            className="form-input"
+                            type="text"
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            required
+                        />
+                    </div>
+
+                    <div className="form-group">
+                        <label className="form-label">Email</label>
+                        <input
+                            className="form-input"
+                            type="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            required
+                        />
+                    </div>
+
+                    <div className="form-group">
+                        <label className="form-label">Password</label>
+                        <input
+                            className="form-input"
+                            type="password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            required
+                        />
+                    </div>
+
+                    <button
+                        type="submit"
+                        className="btn btn-primary btn-full btn-lg"
+                        style={{ marginTop: '8px' }}
+                    >
+                        Create Account
+                    </button>
+                </form>
+            </div>
         </div>
     )
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { analyzeUI } from '../services/api'
-
+import Layout from '../Components/Layout'
 
 function Analyze() {
     const navigate = useNavigate()
@@ -51,134 +51,136 @@ function Analyze() {
     }
 
     return (
-        <div>
-            <h2>New Analysis</h2>
-            {error && <p style={{ color: 'red' }}>{error}</p>}
+        <Layout title="New Analysis">
+            <div>
+                <h2>New Analysis</h2>
+                {error && <p style={{ color: 'red' }}>{error}</p>}
 
-            <form onSubmit={handleSubmit}>
-                {/* Screenshot Upload */}
-                <div>
-                    <label>Upload Your Screenshot:</label>
-                    <input
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) => setScreenshot(e.target.files[0])}
-                        required
-                    />
-                </div>
-
-                {/* Persona Details */}
-                <div>
-                    <label>Persona Name:</label>
-                    <input
-                        type="text"
-                        value={persona.persona_name}
-                        onChange={(e) => setPersona({ ...persona, persona_name: e.target.value })}
-                        required
-                    />
-                </div>
-
-                <div>
-                    <label>Age:</label>
-                    <input
-                        type="number"
-                        value={persona.age}
-                        onChange={(e) => setPersona({ ...persona, age: e.target.value })}
-                        required
-                    />
-                </div>
-
-                <div>
-                    <label>Location:</label>
-                    <input
-                        type="text"
-                        value={persona.location}
-                        onChange={(e) => setPersona({ ...persona, location: e.target.value })}
-                        required
-                    />
-                </div>
-
-                <div>
-                    <label>Hobbies:</label>
-                    <textarea
-                        value={persona.hobbies}
-                        onChange={(e) => setPersona({ ...persona, hobbies: e.target.value })}
-                        required
-                    />
-                </div>
-
-                <div>
-                    <label>Lifestyle Habits:</label>
-                    <textarea
-                        value={persona.lifestyle_habits}
-                        onChange={(e) => setPersona({ ...persona, lifestyle_habits: e.target.value })}
-                        required
-                    />
-                </div>
-
-                <div>
-                    <label>Technical Literacy: {persona.technical_literacy}/5</label>
-                    <input
-                        type="range"
-                        min="1"
-                        max="5"
-                        value={persona.technical_literacy}
-                        onChange={(e) => setPersona({ ...persona, technical_literacy: e.target.value })}
-                        required
-                    />
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span>1 (Not tech savvy)</span>
-                        <span>5 (Very tech savvy)</span>
+                <form onSubmit={handleSubmit}>
+                    {/* Screenshot Upload */}
+                    <div>
+                        <label>Upload Your Screenshot:</label>
+                        <input
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => setScreenshot(e.target.files[0])}
+                            required
+                        />
                     </div>
-                </div>
 
-                <div>
-                    <label>Disabilities:</label>
-                    <input
-                        type="text"
-                        value={persona.disabilities}
-                        onChange={(e) => setPersona({ ...persona, disabilities: e.target.value })}
-                        required
-                    />
-                </div>
+                    {/* Persona Details */}
+                    <div>
+                        <label>Persona Name:</label>
+                        <input
+                            type="text"
+                            value={persona.persona_name}
+                            onChange={(e) => setPersona({ ...persona, persona_name: e.target.value })}
+                            required
+                        />
+                    </div>
 
-                <div>
-                    <label>Device Preference:</label>
-                    <select
-                        value={persona.device_preference}
-                        onChange={(e) => setPersona({ ...persona, device_preference: e.target.value })}
-                        required
-                    >
-                        <option value="">Select a device</option>
-                        <option value="mobile">Mobile</option>
-                        <option value="tablet">Tablet</option>
-                        <option value="desktop">Desktop</option>
-                    </select>
-                </div>
+                    <div>
+                        <label>Age:</label>
+                        <input
+                            type="number"
+                            value={persona.age}
+                            onChange={(e) => setPersona({ ...persona, age: e.target.value })}
+                            required
+                        />
+                    </div>
 
-                <div>
-                    <label>Needs:</label>
-                    <textarea
-                        value={persona.needs}
-                        onChange={(e) => setPersona({ ...persona, needs: e.target.value })}
-                        required
-                    />
-                </div>
+                    <div>
+                        <label>Location:</label>
+                        <input
+                            type="text"
+                            value={persona.location}
+                            onChange={(e) => setPersona({ ...persona, location: e.target.value })}
+                            required
+                        />
+                    </div>
 
-                <div>
-                    <label>Pain Points:</label>
-                    <textarea
-                        value={persona.pain_points}
-                        onChange={(e) => setPersona({ ...persona, pain_points: e.target.value })}
-                        required
-                    />
-                </div>
+                    <div>
+                        <label>Hobbies:</label>
+                        <textarea
+                            value={persona.hobbies}
+                            onChange={(e) => setPersona({ ...persona, hobbies: e.target.value })}
+                            required
+                        />
+                    </div>
 
-                <button type="submit" disabled={loading}>
-                    {loading ? 'Analyzing...' : 'Analyze Design'}
-                </button>
-            </form>
-        </div>
+                    <div>
+                        <label>Lifestyle Habits:</label>
+                        <textarea
+                            value={persona.lifestyle_habits}
+                            onChange={(e) => setPersona({ ...persona, lifestyle_habits: e.target.value })}
+                            required
+                        />
+                    </div>
+
+                    <div>
+                        <label>Technical Literacy: {persona.technical_literacy}/5</label>
+                        <input
+                            type="range"
+                            min="1"
+                            max="5"
+                            value={persona.technical_literacy}
+                            onChange={(e) => setPersona({ ...persona, technical_literacy: e.target.value })}
+                            required
+                        />
+                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                            <span>1 (Not tech savvy)</span>
+                            <span>5 (Very tech savvy)</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label>Disabilities:</label>
+                        <input
+                            type="text"
+                            value={persona.disabilities}
+                            onChange={(e) => setPersona({ ...persona, disabilities: e.target.value })}
+                            required
+                        />
+                    </div>
+
+                    <div>
+                        <label>Device Preference:</label>
+                        <select
+                            value={persona.device_preference}
+                            onChange={(e) => setPersona({ ...persona, device_preference: e.target.value })}
+                            required
+                        >
+                            <option value="">Select a device</option>
+                            <option value="mobile">Mobile</option>
+                            <option value="tablet">Tablet</option>
+                            <option value="desktop">Desktop</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Needs:</label>
+                        <textarea
+                            value={persona.needs}
+                            onChange={(e) => setPersona({ ...persona, needs: e.target.value })}
+                            required
+                        />
+                    </div>
+
+                    <div>
+                        <label>Pain Points:</label>
+                        <textarea
+                            value={persona.pain_points}
+                            onChange={(e) => setPersona({ ...persona, pain_points: e.target.value })}
+                            required
+                        />
+                    </div>
+
+                    <button type="submit" disabled={loading}>
+                        {loading ? 'Analyzing...' : 'Analyze Design'}
+                    </button>
+                </form>
+            </div>
+        </Layout>
     )
 }
 
