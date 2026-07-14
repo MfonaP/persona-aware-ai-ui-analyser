@@ -1,9 +1,3 @@
-// this component defines the main layout of the application,
-// including the sidebar and navbar. It manages the state for sidebar
-// collapse and theme toggling, and provides navigation links to
-// different pages. The layout is responsive and adjusts based on the
-// collapsed state of the sidebar. It also includes user authentication
-// handling for logout functionality because it uses the AuthContext to manage user state.  
 
 import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
@@ -13,6 +7,9 @@ import {
     Settings, ChevronLeft, ChevronRight,
     PlusCircle, FolderOpen, LayoutDashboard
 } from 'lucide-react'
+import { useCanvas } from '../context/CanvasContext'
+
+
 
 function Layout({ children, title }) {
     const navigate = useNavigate()
@@ -20,6 +17,7 @@ function Layout({ children, title }) {
     const { userName, logout } = useAuth()
     const [collapsed, setCollapsed] = useState(false)
     const [theme, setTheme] = useState(localStorage.getItem('theme') || 'light')
+    const { canvases, setActiveCanvas, addCanvas } = useCanvas()
 
     useEffect(() => {
         document.documentElement.setAttribute('data-theme', theme)
@@ -39,7 +37,7 @@ function Layout({ children, title }) {
 
     return (
         <div className="app-shell">
-            {/* ── Sidebar ── */}
+            {/* Sidebar */}
             <aside className="sidebar" style={{ width: sidebarWidth, transition: 'width 0.25s ease' }}>
 
                 {/* Logo */}
@@ -53,9 +51,19 @@ function Layout({ children, title }) {
 
                 {/* New Canvas Button */}
                 {!collapsed ? (
-                    <button className="sidebar-new-btn" onClick={() => navigate('/analyze')}>
+                    <button className="sidebar-new-btn" onClick={() => {
+                        addCanvas({
+                            name: `Canvas ${canvases.length + 1}`,
+                            screenshot: null,
+                            preview: null,
+                            result: null
+                        })
+                        setActiveCanvas(canvases.length) // Set the new canvas as active
+                        navigate('/dashboard')
+                    }}>
+
                         <PlusCircle size={15} />
-                        New Canvas
+                        Create New Canvas
                     </button>
                 ) : (
                     <div style={{ display: 'flex', justifyContent: 'center', padding: '12px 0' }}>
@@ -141,7 +149,7 @@ function Layout({ children, title }) {
                             marginRight: '8px',
                             fontWeight: 600
                         }}>
-                            Welcome, {userName} 👋
+                            Welcome, {userName}
                         </span>
 
                         {/* Theme toggle */}
@@ -171,7 +179,7 @@ function Layout({ children, title }) {
                     {children}
                 </div>
             </div>
-        </div>
+        </div >
     )
 }
 

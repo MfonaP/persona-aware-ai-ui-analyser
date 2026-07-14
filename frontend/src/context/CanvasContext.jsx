@@ -1,230 +1,68 @@
-import { useState, useRef } from 'react'
-import Layout from '../components/Layout'
-import PersonaModal from '../components/personaModal'
-import ResultsPanel from '../components/ResultsPanel'
-import { useCanvas } from '../context/CanvasContext'
+import { createContext, useContext, useState } from 'react'
 
-function Dashboard() {
-    const { canvases, addCanvas, closeCanvas, updateCanvas, activeCanvas, setActiveCanvas } = useCanvas()
-    const [showModal, setShowModal] = useState(false)
-    const [analyzing, setAnalyzing] = useState(false)
-    const fileInputRef = useRef(null)
+const CanvasContext = createContext()
 
-    const current = canvases[activeCanvas] || canvases[0]
+export function CanvasProvider({ children }) {
+  const [canvases, setCanvases] = useState([
+    {
+      id: Date.now(),
+      name: 'Canvas 1',
+      screenshot: null,
+      preview: null,
+      result: null,
+      analyzing: false
+    },
+  ])
+  const [activeCanvas, setActiveCanvas] = useState(0)
 
-    const updateCurrent = (updates) => {
-        if (current) updateCanvas(current.id, updates)
-    }
+  const addCanvas = (canvas) => {
+    setCanvases((prev) => [...prev, { id: Date.now(), ...canvas }])
+  }
 
-    const handleFileDrop = (e) => {
-        e.preventDefault()
-        const file = e.dataTransfer.files[0]
-        if (file && file.type.startsWith('image/')) {
-            updateCurrent({ screenshot: file, preview: URL.createObjectURL(file) })
-            setShowModal(true)
-        }
-    }
+  const closeCanvas = (id) => {
+    const removedIndex = canvases.findIndex((canvas) => canvas.id === id)
 
-    const handleFileSelect = (e) => {
-        const file = e.target.files[0]
-        if (file) {
-            updateCurrent({ screenshot: file, preview: URL.createObjectURL(file) })
-        }
-    }
+    setCanvases((prev) => {
+      const remaining = prev.filter((canvas) => canvas.id !== id)
+      return remaining.map((canvas, index) => ({
+        ...canvas,
+        name: `Canvas ${index + 1}`,
+      }))
+    })
 
-    const handleChangeImage = (file) => {
-        updateCurrent({ screenshot: file, preview: URL.createObjectURL(file) })
-    }
+    setActiveCanvas((currentActive) => {
+      const remainingCount = canvases.length - 1
+      if (remainingCount <= 0) return 0
+      if (removedIndex === -1) return Math.min(currentActive, remainingCount - 1)
+      if (currentActive > removedIndex) return currentActive - 1
+      if (currentActive >= remainingCount) return remainingCount - 1
+      return currentActive
+    })
+  }
 
-    const addNewCanvas = () => {
-        addCanvas({
-            name: `Canvas ${canvases.length + 1}`,
-            screenshot: null,
-            preview: null,
-            result: null
-        })
-        setActiveCanvas(canvases.length)
-    }
-
-    return (
-        <Layout title="Dashboard">
-            <div style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr 420px',
-                gap: '24px',
-                height: 'calc(100vh - 120px)',
-            }}>
-                {/* Canvas Panel */}
-                <div style={{
-                    background: 'var(--bg-card)',
-                    borderRadius: 'var(--radius-lg)',
-                    border: '1px solid var(--border-color)',
-                    overflow: 'hidden',
-                    display: 'flex',
-                    flexDirection: 'column',
-                }}>
-                    {/* Tab bar */}
-                    <div style={{
-                        padding: '10px 16px',
-                        borderBottom: '1px solid var(--border-color)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        overflowX: 'auto',
-                        flexShrink: 0,
-                    }}>
-                        {canvases.map((canvas, index) => (
-                            <div
-                                key={canvas.id}
-                                onClick={() => setActiveCanvas(index)}
-                                style={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '6px',
-                                    padding: '5px 12px',
-                                    borderRadius: 'var(--radius-full)',
-                                    border: '1px solid var(--border-color)',
-                                    background: activeCanvas === index ? 'var(--color-primary-muted)' : 'transparent',
-                                    color: activeCanvas === index ? 'var(--color-primary)' : 'var(--text-secondary)',
-                                    fontSize: '12px',
-                                    fontWeight: activeCanvas === index ? 600 : 400,
-                                    cursor: 'pointer',
-                                    flexShrink: 0,
-                                    userSelect: 'none',
-                                }}
-                            >
-                                🖼️ {canvas.name}
-                                {canvases.length > 1 && (
-                                    <span
-                                        onClick={(e) => {
-                                            e.stopPropagation()
-                                            closeCanvas(canvas.id)
-                                            if (activeCanvas >= canvases.length - 1) {
-                                                setActiveCanvas(Math.max(0, canvases.length - 2))
-                                            }
-                                        }}
-                                        style={{
-                                            marginLeft: '2px',
-                                            color: 'var(--text-muted)',
-                                            fontSize: '16px',
-                                            lineHeight: 1,
-                                            padding: '0 2px',
-                                        }}
-                                    >
-                                        ×
-                                    </span>
-                                )}
-                            </div>
-                        ))}
-                        <button
-                            onClick={addNewCanvas}
-                            style={{
-                                padding: '5px 12px',
-                                borderRadius: 'var(--radius-full)',
-                                border: '1px dashed var(--border-color)',
-                                background: 'transparent',
-                                color: 'var(--color-primary)',
-                                fontSize: '12px',
-                                fontWeight: 600,
-                                cursor: 'pointer',
-                                flexShrink: 0,
-                            }}
-                        >
-                            + New
-                        </button>
-                    </div>
-
-                    {/* Upload zone */}
-                    <div style={{ flex: 1, padding: '24px', position: 'relative', overflow: 'hidden' }}>
-                        {current?.preview ? (
-                            /* Image preview state */
-                            <div style={{ height: '100%', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                                <div style={{
-                                    flex: 1,
-                                    border: '1px solid var(--border-color)',
-                                    borderRadius: 'var(--radius-lg)',
-                                    overflow: 'hidden',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    background: 'var(--bg-input)',
-                                }}>
-                                    <img
-                                        src={current.preview}
-                                        alt="Uploaded design"
-                                        style={{
-                                            maxWidth: '100%',
-                                            maxHeight: '100%',
-                                            objectFit: 'contain',
-                                            padding: '12px',
-                                        }}
-                                    />
-                                </div>
-                                {/* Action buttons */}
-                                <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
-                                    <button
-                                        className="btn btn-secondary btn-sm"
-                                        onClick={() => fileInputRef.current.click()}
-                                    >
-                                        🔄 Change Image
-                                    </button>
-                                    <button
-                                        className="btn btn-primary"
-                                        onClick={() => setShowModal(true)}
-                                    >
-                                        ✨ Analyze Design
-                                    </button>
-                                </div>
-                            </div>
-                        ) : (
-                            /* Empty drop zone */
-                            <div
-                                className="upload-area"
-                                style={{ height: '100%' }}
-                                onDrop={handleFileDrop}
-                                onDragOver={(e) => e.preventDefault()}
-                                onClick={() => fileInputRef.current.click()}
-                            >
-                                <div className="upload-icon">⬆️</div>
-                                <p className="upload-text">
-                                    Drop your design here<br />
-                                    PNG, JPG — <span>or browse</span>
-                                </p>
-                                <p className="upload-hint">Supports PNG, JPG, JPEG</p>
-                            </div>
-                        )}
-                    </div>
-
-                    <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept="image/*"
-                        style={{ display: 'none' }}
-                        onChange={handleFileSelect}
-                    />
-                </div>
-
-                {/* Results Panel */}
-                <ResultsPanel result={current?.result} analyzing={analyzing} />
-            </div>
-
-            {/* Persona Modal */}
-            {showModal && current?.preview && (
-                <PersonaModal
-                    screenshot={current.screenshot}
-                    screenshotPreview={current.preview}
-                    onClose={() => setShowModal(false)}
-                    onChangeImage={handleChangeImage}
-                    onResult={(result) => {
-                        updateCurrent({ result })
-                        setShowModal(false)
-                        setAnalyzing(false)
-                    }}
-                    setAnalyzing={setAnalyzing}
-                />
-            )}
-        </Layout>
+  const updateCanvas = (id, updates) => {
+    setCanvases((prev) =>
+      prev.map((canvas) => (canvas.id === id ? { ...canvas, ...updates } : canvas)),
     )
+  }
+
+  return (
+    <CanvasContext.Provider
+      value={{
+        canvases,
+        activeCanvas,
+        setActiveCanvas,
+        addCanvas,
+        closeCanvas,
+        updateCanvas,
+      }}
+    >
+      {children}
+    </CanvasContext.Provider>
+  )
 }
 
-export default CanvasContext
+export function useCanvas() {
+  return useContext(CanvasContext)
+}
+

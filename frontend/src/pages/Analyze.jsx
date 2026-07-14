@@ -62,7 +62,7 @@ function Analyze() {
                         <label>Upload Your Screenshot:</label>
                         <input
                             type="file"
-                            accept="image/*"
+                            accept="image/png, image/jpeg, image/jpg"
                             onChange={(e) => setScreenshot(e.target.files[0])}
                             required
                         />

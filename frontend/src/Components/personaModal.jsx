@@ -23,6 +23,7 @@ function PersonaModal({ screenshot, screenshotPreview, onClose, onResult, setAna
         hobbies: '',
         lifestyle_habits: '',
         technical_literacy: 3,
+        occupation: '',
         disabilities: [],
         device_preference: 'Mobile First',
         needs: '',
@@ -31,6 +32,7 @@ function PersonaModal({ screenshot, screenshotPreview, onClose, onResult, setAna
 
     const imageInputRef = useRef(null)
     const [localPreview, setLocalPreview] = useState(screenshotPreview)
+    const [localScreenshot, setLocalScreenshot] = useState(screenshot)
 
     const handleChangeImage = (e) => {
         const file = e.target.files[0]
@@ -65,8 +67,6 @@ function PersonaModal({ screenshot, screenshotPreview, onClose, onResult, setAna
         setError(null)
         setAnalyzing(true)
 
-        const [localScreenshot, setLocalScreenshot] = useState(screenshot)
-
         try { // Gather form data into FormData object for submission
             const formData = new FormData()
             formData.append('screenshot', localScreenshot)
@@ -74,6 +74,7 @@ function PersonaModal({ screenshot, screenshotPreview, onClose, onResult, setAna
             formData.append('age', persona.age)
             formData.append('location', persona.location)
             formData.append('hobbies', persona.hobbies)
+            formData.append('occupation', persona.occupation)
             formData.append('lifestyle_habits', persona.lifestyle_habits)
             formData.append('technical_literacy', persona.technical_literacy)
             formData.append('disabilities', persona.disabilities.join(', '))
@@ -82,7 +83,16 @@ function PersonaModal({ screenshot, screenshotPreview, onClose, onResult, setAna
             formData.append('pain_points', persona.pain_points)
 
             const response = await analyzeUI(formData)
-            onResult(response.data)
+            console.log('Full response:', response)
+            console.log('Response data:', response.data)
+            onResult({
+                analysis_id: response.data.analysis_id,
+                ...response.data.result
+            })
+            console.log("FINAL RESULT OBJECT:", {
+                analysis_id: response.data.analysis_id,
+                ...response.data.result
+            })
         } catch (err) {
             setError('Analysis failed. Please try again.')
             setAnalyzing(false)
@@ -188,14 +198,14 @@ function PersonaModal({ screenshot, screenshotPreview, onClose, onResult, setAna
                         <div className="grid-2">
                             <div className="form-group">
                                 <label className="form-label">Persona Name *</label>
-                                <input className="form-input" type="text" placeholder="e.g. Sarah"
+                                <input className="form-input" type="text" placeholder="e.g. Phylea"
                                     value={persona.persona_name}
                                     onChange={(e) => setPersona({ ...persona, persona_name: e.target.value })}
                                     required />
                             </div>
                             <div className="form-group">
                                 <label className="form-label">Age *</label>
-                                <input className="form-input" type="number" placeholder="e.g. 28"
+                                <input className="form-input" type="number" placeholder="e.g. 25"
                                     value={persona.age}
                                     onChange={(e) => setPersona({ ...persona, age: e.target.value })}
                                     required />
@@ -204,9 +214,16 @@ function PersonaModal({ screenshot, screenshotPreview, onClose, onResult, setAna
 
                         <div className="form-group">
                             <label className="form-label">Location</label>
-                            <input className="form-input" type="text" placeholder="e.g. Lagos, Nigeria"
+                            <input className="form-input" type="text" placeholder="e.g. Ancienne Route, Bonaberi, Douala"
                                 value={persona.location}
-                                onChange={(e) => setPersona({ ...persona, location: e.target.value })} />
+                                onChange={(e) => setPersona({ ...persona, location: e.target.value })} required />
+                        </div>
+
+                        <div className="form-group">
+                            <label className="form-label">Occupation</label>
+                            <input className="form-input" type="text" placeholder="e.g. Software Engineer"
+                                value={persona.occupation}
+                                onChange={(e) => setPersona({ ...persona, occupation: e.target.value })} required />
                         </div>
 
                         <div className="grid-2">
@@ -214,13 +231,13 @@ function PersonaModal({ screenshot, screenshotPreview, onClose, onResult, setAna
                                 <label className="form-label">Hobbies</label>
                                 <textarea className="form-textarea" placeholder="e.g. Reading, music..."
                                     value={persona.hobbies}
-                                    onChange={(e) => setPersona({ ...persona, hobbies: e.target.value })} />
+                                    onChange={(e) => setPersona({ ...persona, hobbies: e.target.value })} required />
                             </div>
                             <div className="form-group">
                                 <label className="form-label">Lifestyle Habits</label>
                                 <textarea className="form-textarea" placeholder="e.g. Uses phone mostly at night..."
                                     value={persona.lifestyle_habits}
-                                    onChange={(e) => setPersona({ ...persona, lifestyle_habits: e.target.value })} />
+                                    onChange={(e) => setPersona({ ...persona, lifestyle_habits: e.target.value })} required />
                             </div>
                         </div>
 

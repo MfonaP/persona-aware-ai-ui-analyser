@@ -1,3 +1,4 @@
+
 import { useState, useRef } from 'react'
 import Layout from '../components/Layout'
 import PersonaModal from '../components/personaModal'
@@ -46,14 +47,40 @@ function Dashboard() {
         setActiveCanvas(canvases.length)
     }
 
+    const currentAnalyzing = current?.analyzing || false
+
+    const [resultWidth, setResultWidth] = useState(420)
+    const isResizing = useRef(false)
+
+    const handleMouseDown = () => {
+        isResizing.current = true
+        document.addEventListener('mousemove', handleMouseMove)
+        document.addEventListener('mouseup', handleMouseUp)
+    }
+
+    const handleMouseMove = (e) => {
+        if (!isResizing.current) return
+        const newWidth = window.innerWidth - e.clientX - 20
+        if (newWidth > 300 && newWidth < 800) {
+            setResultWidth(newWidth)
+        }
+    }
+
+    const handleMouseUp = () => {
+        isResizing.current = false
+        document.removeEventListener('mousemove', handleMouseMove)
+        document.removeEventListener('mouseup', handleMouseUp)
+    }
+
     return (
         <Layout title="Dashboard">
             <div style={{
                 display: 'grid',
-                gridTemplateColumns: '1fr 420px',
+                gridTemplateColumns: `1fr ${resultWidth}px`,
                 gap: '24px',
                 height: 'calc(100vh - 120px)',
             }}>
+
                 {/* Canvas Panel */}
                 <div style={{
                     background: 'var(--bg-card)',
@@ -93,7 +120,7 @@ function Dashboard() {
                                     userSelect: 'none',
                                 }}
                             >
-                                🖼️ {canvas.name}
+                                {canvas.name}
                                 {canvases.length > 1 && (
                                     <span
                                         onClick={(e) => {
@@ -166,13 +193,13 @@ function Dashboard() {
                                         className="btn btn-secondary btn-sm"
                                         onClick={() => fileInputRef.current.click()}
                                     >
-                                        🔄 Change Image
+                                        Change Image
                                     </button>
                                     <button
                                         className="btn btn-primary"
                                         onClick={() => setShowModal(true)}
                                     >
-                                        ✨ Analyze Design
+                                        Define Persona
                                     </button>
                                 </div>
                             </div>
@@ -188,7 +215,7 @@ function Dashboard() {
                                 <div className="upload-icon">⬆️</div>
                                 <p className="upload-text">
                                     Drop your design here<br />
-                                    PNG, JPG — <span>or browse</span>
+                                    PNG, JPG , <span>or browse</span>
                                 </p>
                                 <p className="upload-hint">Supports PNG, JPG, JPEG</p>
                             </div>
@@ -198,7 +225,7 @@ function Dashboard() {
                     <input
                         ref={fileInputRef}
                         type="file"
-                        accept="image/*"
+                        accept="image/png, image/jpeg, image/jpg"
                         style={{ display: 'none' }}
                         onChange={handleFileSelect}
                     />
@@ -216,10 +243,11 @@ function Dashboard() {
                     onClose={() => setShowModal(false)}
                     onChangeImage={handleChangeImage}
                     onResult={(result) => {
-                        updateCurrent({ result })
+                        updateCurrent({ result: result })
                         setShowModal(false)
                         setAnalyzing(false)
                     }}
+                    analyzing={currentAnalyzing}
                     setAnalyzing={setAnalyzing}
                 />
             )}
