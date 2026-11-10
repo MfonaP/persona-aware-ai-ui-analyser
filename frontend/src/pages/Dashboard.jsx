@@ -10,6 +10,12 @@ function Dashboard() {
     const [showModal, setShowModal] = useState(false)
     const [analyzing, setAnalyzing] = useState(false)
     const fileInputRef = useRef(null)
+    const [savedPersona, setSavedPersona] = useState({
+        persona_name: '', age: '', location: '', hobbies: '',
+        lifestyle_habits: '', technical_literacy: 3, occupation: '',
+        disabilities: [], device_preference: 'Mobile First',
+        needs: '', pain_points: '',
+    })
 
     const current = canvases[activeCanvas] || canvases[0]
 
@@ -240,6 +246,8 @@ function Dashboard() {
                 <PersonaModal
                     screenshot={current.screenshot}
                     screenshotPreview={current.preview}
+                    persona={savedPersona}
+                    onPersonaChange={setSavedPersona}
                     onClose={() => setShowModal(false)}
                     onChangeImage={handleChangeImage}
                     onResult={(result) => {
@@ -247,7 +255,6 @@ function Dashboard() {
                         setShowModal(false)
                         setAnalyzing(false)
                     }}
-                    analyzing={currentAnalyzing}
                     setAnalyzing={setAnalyzing}
                 />
             )}

@@ -4,7 +4,6 @@ import { PieChart, Pie, Cell, Legend, Tooltip } from 'recharts'
 import { BarChart2 } from 'lucide-react'
 import { sendFollowUp } from '../services/api'
 
-console.log(result)
 function ResultsPanel({ result, analyzing }) {
 
     const [messages, setMessages] = useState([])

@@ -12,6 +12,18 @@ const API = axios.create({
     baseURL: 'http://127.0.0.1:8000',
 });
 
+API.interceptors.response.use(
+    response => response,
+    error => {
+        if (error.response?.status === 401) {
+            localStorage.removeItem('token')
+            localStorage.removeItem('userName')
+            window.location.href = '/login'
+        }
+        return Promise.reject(error)
+    }
+)
+
 API.interceptors.request.use((config) => {
     const token = localStorage.getItem('token')
     if (token) {
@@ -28,10 +40,12 @@ export const registerUser = (UserData) => API.post('/users/register', UserData)
 export const loginUser = (UserData) => API.post('/users/login', UserData)
 
 //analyze
-export const analyzeUI = (formData) => API.post('/analyze/', formData)
+export const analyzeUI = (formData) => API.post('/analyze', formData)
 
 //history
-export const getHistory = () => API.get('/history')
+export const getHistory = () => API.get('/history', {
+    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+})
 
 //getAnalysis
 export const getAnalysis = (analysis_id) => API.get(`/history/${analysis_id}/`)

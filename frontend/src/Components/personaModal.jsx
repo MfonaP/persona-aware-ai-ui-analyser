@@ -16,7 +16,7 @@ import { X } from 'lucide-react'
 function PersonaModal({ screenshot, screenshotPreview, onClose, onResult, setAnalyzing, onChangeImage }) {
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState(null)
-    const [persona, setPersona] = useState({
+    const [persona, onPersonaChange] = useState({
         persona_name: '',
         age: '',
         location: '',
@@ -33,6 +33,16 @@ function PersonaModal({ screenshot, screenshotPreview, onClose, onResult, setAna
     const imageInputRef = useRef(null)
     const [localPreview, setLocalPreview] = useState(screenshotPreview)
     const [localScreenshot, setLocalScreenshot] = useState(screenshot)
+    const [avatarPreview, setAvatarPreview] = useState(null)
+    const avatarInputRef = useRef(null)
+
+    const handleAvatarChange = (e) => {
+        const file = e.target.files[0]
+        if (file) {
+            setAvatarPreview(URL.createObjectURL(file))
+            setPersona({ ...persona, avatar: file })
+        }
+    }
 
     const handleChangeImage = (e) => {
         const file = e.target.files[0]
@@ -47,7 +57,7 @@ function PersonaModal({ screenshot, screenshotPreview, onClose, onResult, setAna
     const disabilityOptions = ['Visual Impairment', 'Cognitive Disability', 'Color Blindness', 'None']
 
     const toggleDisability = (option) => {
-        setPersona(prev => ({
+        onPersonaChange(prev => ({
             ...prev,
             disabilities: prev.disabilities.includes(option)
                 ? prev.disabilities.filter(d => d !== option)
@@ -194,20 +204,51 @@ function PersonaModal({ screenshot, screenshotPreview, onClose, onResult, setAna
 
                     {/* Form fields for persona details */}
                     <form onSubmit={handleSubmit}>
-
+                        {/* Avatar Upload */}
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '20px' }}>
+                            <div
+                                onClick={() => avatarInputRef.current.click()}
+                                style={{
+                                    width: '80px', height: '80px',
+                                    borderRadius: '50%',
+                                    border: '2px dashed var(--color-primary)',
+                                    background: avatarPreview ? 'transparent' : 'var(--color-primary-muted)',
+                                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                    cursor: 'pointer', overflow: 'hidden',
+                                    transition: 'var(--transition)',
+                                }}
+                            >
+                                {avatarPreview ? (
+                                    <img src={avatarPreview} alt="Persona avatar"
+                                        style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                ) : (
+                                    <span style={{ fontSize: '28px' }}>👤</span>
+                                )}
+                            </div>
+                            <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '6px' }}>
+                                {avatarPreview ? 'Click to change avatar' : 'Upload persona avatar'}
+                            </p>
+                            <input
+                                ref={avatarInputRef}
+                                type="file"
+                                accept="image/*"
+                                style={{ display: 'none' }}
+                                onChange={handleAvatarChange}
+                            />
+                        </div>
                         <div className="grid-2">
                             <div className="form-group">
                                 <label className="form-label">Persona Name *</label>
                                 <input className="form-input" type="text" placeholder="e.g. Phylea"
                                     value={persona.persona_name}
-                                    onChange={(e) => setPersona({ ...persona, persona_name: e.target.value })}
+                                    onChange={(e) => onPersonaChange({ ...persona, persona_name: e.target.value })}
                                     required />
                             </div>
                             <div className="form-group">
                                 <label className="form-label">Age *</label>
                                 <input className="form-input" type="number" placeholder="e.g. 25"
                                     value={persona.age}
-                                    onChange={(e) => setPersona({ ...persona, age: e.target.value })}
+                                    onChange={(e) => onPersonaChange({ ...persona, age: e.target.value })}
                                     required />
                             </div>
                         </div>
@@ -216,14 +257,14 @@ function PersonaModal({ screenshot, screenshotPreview, onClose, onResult, setAna
                             <label className="form-label">Location</label>
                             <input className="form-input" type="text" placeholder="e.g. Ancienne Route, Bonaberi, Douala"
                                 value={persona.location}
-                                onChange={(e) => setPersona({ ...persona, location: e.target.value })} required />
+                                onChange={(e) => onPersonaChange({ ...persona, location: e.target.value })} required />
                         </div>
 
                         <div className="form-group">
                             <label className="form-label">Occupation</label>
                             <input className="form-input" type="text" placeholder="e.g. Software Engineer"
                                 value={persona.occupation}
-                                onChange={(e) => setPersona({ ...persona, occupation: e.target.value })} required />
+                                onChange={(e) => onPersonaChange({ ...persona, occupation: e.target.value })} required />
                         </div>
 
                         <div className="grid-2">
@@ -231,13 +272,13 @@ function PersonaModal({ screenshot, screenshotPreview, onClose, onResult, setAna
                                 <label className="form-label">Hobbies</label>
                                 <textarea className="form-textarea" placeholder="e.g. Reading, music..."
                                     value={persona.hobbies}
-                                    onChange={(e) => setPersona({ ...persona, hobbies: e.target.value })} required />
+                                    onChange={(e) => onPersonaChange({ ...persona, hobbies: e.target.value })} required />
                             </div>
                             <div className="form-group">
                                 <label className="form-label">Lifestyle Habits</label>
                                 <textarea className="form-textarea" placeholder="e.g. Uses phone mostly at night..."
                                     value={persona.lifestyle_habits}
-                                    onChange={(e) => setPersona({ ...persona, lifestyle_habits: e.target.value })} required />
+                                    onChange={(e) => onPersonaChange({ ...persona, lifestyle_habits: e.target.value })} required />
                             </div>
                         </div>
 
@@ -249,7 +290,7 @@ function PersonaModal({ screenshot, screenshotPreview, onClose, onResult, setAna
                             </label>
                             <input className="form-slider" type="range" min="1" max="5"
                                 value={persona.technical_literacy}
-                                onChange={(e) => setPersona({ ...persona, technical_literacy: e.target.value })} />
+                                onChange={(e) => onPersonaChange({ ...persona, technical_literacy: e.target.value })} />
                             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4px' }}>
                                 <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Not tech savvy</span>
                                 <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Very tech savvy</span>
@@ -278,7 +319,7 @@ function PersonaModal({ screenshot, screenshotPreview, onClose, onResult, setAna
                             <label className="form-label">Device Preference</label>
                             <select className="form-select"
                                 value={persona.device_preference}
-                                onChange={(e) => setPersona({ ...persona, device_preference: e.target.value })}>
+                                onChange={(e) => onPersonaChange({ ...persona, device_preference: e.target.value })}>
                                 <option value="Mobile First">Mobile First</option>
                                 <option value="Desktop First">Desktop First</option>
                                 <option value="Both">Both</option>
@@ -290,14 +331,14 @@ function PersonaModal({ screenshot, screenshotPreview, onClose, onResult, setAna
                                 <label className="form-label">Needs *</label>
                                 <textarea className="form-textarea" placeholder="What does this user need from the design?"
                                     value={persona.needs}
-                                    onChange={(e) => setPersona({ ...persona, needs: e.target.value })}
+                                    onChange={(e) => onPersonaChange({ ...persona, needs: e.target.value })}
                                     required />
                             </div>
                             <div className="form-group">
                                 <label className="form-label">Pain Points *</label>
                                 <textarea className="form-textarea" placeholder="What frustrates this user?"
                                     value={persona.pain_points}
-                                    onChange={(e) => setPersona({ ...persona, pain_points: e.target.value })}
+                                    onChange={(e) => onPersonaChange({ ...persona, pain_points: e.target.value })}
                                     required />
                             </div>
                         </div>
